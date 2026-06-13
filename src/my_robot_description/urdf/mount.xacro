@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<robot name="mount" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="block_x"    value="0.02"/>
+  <xacro:property name="block_y"    value="0.02"/>
+  <xacro:property name="block_z"    value="0.02"/>
+
+  <xacro:property name="cyl_r"      value="0.008"/>
+  <xacro:property name="cyl_h"      value="0.015"/>
+
+  <xacro:property name="cam_length" value="0.135"/>
+  <xacro:property name="cam_w"      value="0.05"/>
+  <xacro:property name="cam_h"      value="0.04"/>
+
+  <material name="grey">      <color rgba="0.5 0.5 0.5 1.0"/> </material>
+  <material name="dark_grey"> <color rgba="0.2 0.2 0.2 1.0"/> </material>
+  <material name="black">     <color rgba="0.1 0.1 0.1 1.0"/> </material>
+
+  <link name="world"/>
+
+  <joint name="world_to_block" type="fixed">
+    <parent link="world"/>
+    <child  link="block_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="block_link">
+    <visual>
+      <origin xyz="0 0 ${block_z/2}" rpy="0 0 0"/>
+      <geometry><box size="${block_x} ${block_y} ${block_z}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${block_z/2}" rpy="0 0 0"/>
+      <geometry><box size="${block_x} ${block_y} ${block_z}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="block_to_cylinder" type="fixed">
+    <parent link="block_link"/>
+    <child  link="cylinder_link"/>
+    <origin xyz="0 0 ${block_z + cyl_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cylinder_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${cyl_r}" length="${cyl_h}"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${cyl_r}" length="${cyl_h}"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="yaw_joint" type="revolute">
+    <parent link="cylinder_link"/>
+    <child  link="yaw_link"/>
+    <origin xyz="0 0 ${cyl_h/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+     <limit lower="${-pi}" upper="${pi}" effort="10.0" velocity="1.0"/>
+  </joint>
+
+  <link name="yaw_link"/>
+
+  <joint name="pitch_joint" type="revolute">
+    <parent link="yaw_link"/>
+    <child  link="camera_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="${-2*pi/3}" upper="${2*pi/3}" effort="10.0" velocity="1.0"/>
+  </joint>
+
+  <!-- camera_link frame is at the centre of the bar;
+       visual centred at origin (no offset needed) -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${cam_length} ${cam_w} ${cam_h}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${cam_length} ${cam_w} ${cam_h}"/></geometry>
+    </collision>
+  </link>
+
+</robot>

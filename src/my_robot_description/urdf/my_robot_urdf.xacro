@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<robot name="mount" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="mount.xacro" />
+    <xacro:include filename="mount_ros2_control.xacro" />
+
+
+</robot>
+        
